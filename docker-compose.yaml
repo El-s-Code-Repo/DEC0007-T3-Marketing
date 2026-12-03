@@ -2,15 +2,15 @@ services:
   # Node.js Application Service
   api:
     build:
-      context: ./Backend
-      dockerfile: ./Dockerfile
+      context: backend
+      dockerfile: Dockerfile
     ports:
       - "3000:3000"
 #    environment:
 #      - NODE_ENV=development
 #    volumes:
-#      - .:/usr/src/Backend
-#      - /usr/src/Backend/node_modules
+#      - .:/usr/src/backend
+#      - /usr/src/backend/node_modules
 
     networks:
       - isolated
@@ -18,7 +18,7 @@ services:
 
   frontend:
     build:
-      context: ./Frontend
+      context: frontend-dev
       dockerfile: Dockerfile
     ports:
       - "7777:7777"

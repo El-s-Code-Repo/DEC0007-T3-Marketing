@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172554">
+  <meta name="description" content="Painel de testes de notificações Push para PWA">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+
+<!-- Nome exibido na tela inicial -->
+<meta name="apple-mobile-web-app-title" content="Cardápio">
+
+<!-- Permite abrir como aplicativo -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<!-- Cor da barra de status -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+
+  <title>Central de notificações</title>
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Mantém a ordem dos scripts existentes. -->
+     <script src="src/instalador.js" defer></script>
+
+  <script src="src/util.js" defer></script>
+  <script src="src/push.js" defer></script>
+  <script src="src/app.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #172554;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --surface: #ffffff;
+      --background: #f1f5f9;
+      --shadow: 0 18px 45px rgba(15, 23, 42, .09);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: max(22px, env(safe-area-inset-top)) 16px
+               max(22px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 12% 0%, rgba(59, 130, 246, .14), transparent 30rem),
+        var(--background);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+                   "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, textarea { font: inherit; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(145deg, #3b82f6, #1e40af);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, .25);
+    }
+
+    .brand-mark svg { width: 25px; height: 25px; }
+
+    .brand-name {
+      margin: 0;
+      color: var(--navy);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -.3px;
+    }
+
+    .brand-caption {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.85);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .status[data-state="granted"] { color: #15803d; }
+    .status[data-state="granted"] .status-dot { background: #22c55e; }
+    .status[data-state="denied"] { color: #b91c1c; }
+    .status[data-state="denied"] .status-dot { background: #ef4444; }
+
+    .intro { margin: 0 0 22px; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(26px, 5vw, 36px);
+      line-height: 1.12;
+      letter-spacing: -1px;
+    }
+
+    .intro-text {
+      max-width: 570px;
+      margin: 11px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid rgba(226, 232, 240, .95);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-heading {
+      padding: 22px 22px 16px;
+    }
+
+    .panel-title {
+      margin: 0;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .panel-description {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 22px 21px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 45px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 750;
+      transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .button:active { transform: scale(.98); }
+    .button:focus-visible { outline: 3px solid rgba(59, 130, 246, .3); outline-offset: 2px; }
+
+    .button-primary {
+      color: #fff;
+      background: var(--blue);
+      box-shadow: 0 7px 15px rgba(37, 99, 235, .2);
+    }
+
+    .button-primary:hover { background: var(--blue-hover); }
+
+    .button-secondary {
+      border: 1px solid var(--line);
+      color: #334155;
+      background: #fff;
+    }
+
+    .button-secondary:hover { background: #f8fafc; }
+    .button svg { width: 17px; height: 17px; }
+
+    /* O push.js pode revelar o botão definindo btn.style.display = 'block'. */
+    #btnInstall { display: none; }
+
+    .log-section {
+      padding: 19px 22px 22px;
+      border-top: 1px solid var(--line);
+      background: #fbfdff;
+    }
+
+    .log-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+
+    .log-label {
+      margin: 0;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .log-hint {
+      color: #94a3b8;
+      font-size: 11px;
+    }
+
+    #log {
+      display: block;
+      width: 100%;
+      min-height: 240px;
+      resize: vertical;
+      padding: 15px;
+      border: 1px solid #263449;
+      border-radius: 13px;
+      outline: none;
+      background: #0f172a;
+      color: #dbeafe;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px !important;
+      line-height: 1.7;
+      tab-size: 2;
+    }
+
+    #log::placeholder { color: #8191a8; }
+    #log:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, .13);
+    }
+
+    .footer {
+      padding: 17px 8px 0;
+      color: #94a3b8;
+      font-size: 11px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      body { padding-left: 12px; padding-right: 12px; }
+      .topbar { align-items: flex-start; }
+      .status { padding: 7px 9px; font-size: 10px; }
+      .panel { border-radius: 18px; }
+      .panel-heading { padding: 19px 17px 15px; }
+      .actions { padding: 0 17px 18px; }
+      .log-section { padding: 17px; }
+      .button { flex: 1 1 100%; }
+      #log { min-height: 260px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="areaInstalacaoPWA">
+
+    <button
+        id="btnInstalarPWA"
+        style="display:none"
+        onclick="pwaInstall.instalar()">
+
+        Instalar aplicativo
+
+    </button>
+
+    <div id="instrucoesPWA" style="display:none"></div>
+
+</div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+            <path d="M10 21h4"/>
+            <path d="M12 2v1"/>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-name">Central de notificações</p>
+          <p class="brand-caption">Painel de testes do aplicativo PWA</p>
+        </div>
+      </div>
+
+      <div class="status" id="permissionStatus" data-state="unknown" role="status">
+        <span class="status-dot"></span>
+        <span id="permissionText">Verificando</span>
+      </div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">Push notifications</p>
+      <h1>Gerencie suas notificações</h1>
+      <p class="intro-text">
+        Ative as notificações para testar o recebimento de mensagens e acompanhe
+        os eventos do Service Worker no registro abaixo.
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="panelTitle">
+      <div class="panel-heading">
+        <h2 class="panel-title" id="panelTitle">Controle do aplicativo</h2>
+        <p class="panel-description">
+          Solicite a permissão do navegador ou instale o aplicativo neste dispositivo.
+        </p>
+      </div>
+
+      <div class="actions">
+         Nome:<input id="nome"/>
+        <button class="button button-primary" type="button" onclick="inicia()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+            <path d="M10 21h4"/>
+          </svg>
+         
+          Ativar notificações
+        </button>
+
+        <button class="button button-secondary" id="btnInstall" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M5 20h14"/>
+          </svg>
+          Instalar aplicativo
+        </button>
+      </div>
+
+      <div class="log-section">
+        <div class="log-heading">
+          <p class="log-label">Registro de eventos</p>
+          <span class="log-hint">Mensagens em tempo real</span>
+        </div>
+        <textarea id="log" rows="12" readonly
+                  aria-label="Registro de eventos do aplicativo"
+                  placeholder="As mensagens do aplicativo e do Service Worker aparecerão aqui..."></textarea>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Aplicativo PWA · Monitoramento de notificações Push
+    </footer>
+  </main>
+
+  <script>
+    // Apenas atualiza o indicador visual; não solicita permissão automaticamente.
+    function atualizaIndicadorPermissao() {
+      const status = document.getElementById("permissionStatus");
+      const texto = document.getElementById("permissionText");
+
+      if (!("Notification" in window)) {
+        status.dataset.state = "denied";
+        texto.textContent = "Não suportado";
+        return;
+      }
+
+      const permissao = Notification.permission;
+      status.dataset.state = permissao;
+
+      const descricoes = {
+        granted: "Notificações ativas",
+        denied: "Notificações bloqueadas",
+        default: "Permissão pendente"
+      };
+
+      texto.textContent = descricoes[permissao] || "Permissão desconhecida";
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      atualizaIndicadorPermissao();
+
+      // Atualiza o indicador depois que o usuário clica em "Ativar notificações".
+      const botaoAtivar = document.querySelector(".button-primary");
+      if (botaoAtivar) {
+        botaoAtivar.addEventListener("click", function () {
+          window.setTimeout(atualizaIndicadorPermissao, 500);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

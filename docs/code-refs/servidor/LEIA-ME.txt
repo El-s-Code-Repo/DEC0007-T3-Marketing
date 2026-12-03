@@ -1,0 +1,16 @@
+
+
+O servidor-web é o processo que escuta a porta 4500 e cria uma API
+
+/registraUsuario - para receber o pushscription de um cliente
+/listaTodos      - mostra todos os clientes que enviaram os seus pushscriptions
+/push?id=x       - envia uma mensagem para o x cliente que se registrou. 
+                   Internamente a identificacao do cliente é repassada para um processo especializado para envio de pushs. Esse processo deve ser disparado como um cluster
+
+pm2 start servidor-web --watch
+
+
+
+O servidor-push é o processo/processos que aguarda a chegada da requisição de push e envia a mensagem. Deve ser disparado como cluster.
+
+pm2 start servidor-push.js -i 4 --watch

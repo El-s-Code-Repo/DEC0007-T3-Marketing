@@ -1,0 +1,297 @@
+<h2>Painel ADM</h2>
+
+<% if (mostraTitulo) { %>
+  <!-- conteúdo opcional -->
+<% } %>
+
+<table class="tabela-bonita">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Ação</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <% lista.forEach(function(item, index) { %>
+            <tr>
+                <td>
+                    <%= item.nome %>
+                </td>
+
+                <td>
+                   <button
+    class="btn-seleciona"
+    onclick='seleciona(<%= index %>, <%- JSON.stringify(item) %>)'>
+    Seleciona
+</button>
+                </td>
+            </tr>
+        <% }); %>
+    </tbody>
+</table>
+
+
+<div class="envia-mensagem">
+
+    <div class="">
+        <label>Envia mensagem para:</label>
+        <span id="destinatario">Nenhum selecionado</span>
+    </div>
+
+    <div class="campo">
+        <label for="txt">Conteúdo da mensagem:</label>
+
+        <textarea
+            id="txt"
+            placeholder="Digite a mensagem..."
+            rows="4"></textarea>
+    </div>
+
+    <button class="btn-envia" onclick="enviaMensagem()">
+        ENVIA
+    </button>
+
+</div>
+
+
+<script>
+let alvo;
+let selecionado = null;
+
+function seleciona(index, dado)
+{
+    selecionado = index;
+
+    alvo = index;
+    document.getElementById("destinatario").textContent = dado.nome;
+}
+
+
+async function enviaMensagem()
+{
+    const mensagem = document.getElementById("txt").value;
+
+    if (selecionado === null) {
+        alert("Selecione um destinatário.");
+        return;
+    }
+
+    if (!mensagem.trim()) {
+        alert("Digite uma mensagem.");
+        return;
+    }
+
+   await fetch(`/msg?alvo=${alvo}&msg=${mensagem}`);
+}
+
+</script>
+
+
+<style>
+
+.tabela-bonita {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+
+    background: white;
+
+    border: 1px solid #ddd;
+    border-radius: 10px;
+
+    overflow: hidden;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+
+/* Cabeçalho */
+
+.tabela-bonita thead th {
+    background: #34495e;
+    color: white;
+
+    font-weight: bold;
+    text-align: left;
+
+    padding: 12px 15px;
+
+    border-bottom: 2px solid #2c3e50;
+}
+
+
+/* Células */
+
+.tabela-bonita td {
+    padding: 11px 15px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+
+/* Linhas alternadas */
+
+.tabela-bonita tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.tabela-bonita tbody tr:nth-child(even) {
+    background-color: #f2f5f8;
+}
+
+
+/* Mouse sobre a linha */
+
+.tabela-bonita tbody tr:hover {
+    background-color: #dceeff;
+    transition: background-color 0.2s ease;
+}
+
+
+/* Última linha */
+
+.tabela-bonita tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* Cantos */
+
+.tabela-bonita thead tr:first-child th:first-child {
+    border-top-left-radius: 10px;
+}
+
+.tabela-bonita thead tr:first-child th:last-child {
+    border-top-right-radius: 10px;
+}
+
+.tabela-bonita tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 10px;
+}
+
+.tabela-bonita tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 10px;
+}
+
+
+/* Botão Seleciona */
+
+.btn-seleciona {
+    background: #3498db;
+    color: white;
+
+    border: none;
+    border-radius: 6px;
+
+    padding: 7px 14px;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.btn-seleciona:hover {
+    background: #2980b9;
+    transform: translateY(-1px);
+}
+
+.btn-seleciona:active {
+    transform: translateY(0);
+}
+
+
+/* Área de mensagem */
+
+.envia-mensagem {
+    margin-top: 25px;
+    padding: 20px;
+
+    background: #f7f9fb;
+
+    border: 1px solid #ddd;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+
+.campo {
+    margin-bottom: 15px;
+}
+
+
+.campo label {
+    display: block;
+
+    margin-bottom: 6px;
+
+    font-weight: bold;
+    color: #34495e;
+}
+
+
+#destinatario {
+    display: inline-block;
+
+    padding: 8px 12px;
+
+    font-weight: 600;
+
+    color: #555;
+}
+
+
+#txt {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 10px;
+
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+
+    border: 1px solid #ccc;
+    border-radius: 6px;
+
+    resize: vertical;
+}
+
+
+#txt:focus {
+    outline: none;
+    border-color: #3498db;
+
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.15);
+}
+
+
+/* Botão Envia */
+
+.btn-envia {
+    background: #27ae60;
+    color: white;
+
+    border: none;
+    border-radius: 6px;
+
+    padding: 10px 20px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.btn-envia:hover {
+    background: #219150;
+    transform: translateY(-1px);
+}
+
+</style>
