@@ -1,47 +1,118 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
+import { ref } from 'vue'
+import HomeView from './views/HomeView.vue'
+
+type Page = 'home' | 'list' | 'login' | 'register'
+
+const currentPage = ref<Page>('home')
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
+  <div class="app-layout">
+    <header class="app-header">
+      <h1>Promoção Nexus Inc.</h1>
+      <nav class="app-nav">
+        <button
+          type="button"
+          :class="{ active: currentPage === 'home' }"
+          @click="currentPage = 'home'"
+        >
+          Início
+        </button>
+        <button
+          type="button"
+          :class="{ active: currentPage === 'list' }"
+          @click="currentPage = 'list'"
+        >
+          Meus Códigos
+        </button>
+        <button
+          type="button"
+          :class="{ active: currentPage === 'login' }"
+          @click="currentPage = 'login'"
+        >
+          Login
+        </button>
+        <button
+          type="button"
+          :class="{ active: currentPage === 'register' }"
+          @click="currentPage = 'register'"
+        >
+          Cadastro
+        </button>
+      </nav>
+    </header>
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
-    </div>
-  </header>
+    <main class="app-main">
+      <HomeView v-if="currentPage === 'home'" />
 
-  <main>
-    <TheWelcome />
-  </main>
+      <section v-else-if="currentPage === 'list'" class="placeholder">
+        <h2>Meus Códigos</h2>
+        <p>TODO</p>
+      </section>
+
+      <section v-else-if="currentPage === 'login'" class="placeholder">
+        <h2>Login</h2>
+        <p>TODO</p>
+      </section>
+
+      <section v-else-if="currentPage === 'register'" class="placeholder">
+        <h2>Cadastro</h2>
+        <p>TODO</p>
+      </section>
+    </main>
+  </div>
 </template>
 
 <style scoped>
-header {
-  line-height: 1.5;
+.app-layout {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: system-ui, -apple-system, sans-serif;
 }
 
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
+.app-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
+.app-header h1 {
+  font-size: 1.4rem;
+  margin: 0;
+  text-align: center;
+}
 
-  .logo {
-    margin: 0 2rem 0 0;
-  }
+.app-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
 
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
+.app-nav button {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background-color: #ffffff;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.app-nav button.active {
+  background-color: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+  font-weight: 600;
+}
+
+.placeholder {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #6b7280;
 }
 </style>
