@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import HomeView from './views/HomeView.vue'
 import ListView from './views/ListView.vue'
 import LoginView from './views/LoginView.vue'
+import RegisterView from './views/RegisterView.vue'
 
 type Page = 'home' | 'list' | 'login' | 'register'
 
@@ -55,10 +56,10 @@ const currentPage = ref<Page>('home')
         @go-to-register="currentPage = 'register'"
       />
 
-      <section v-else-if="currentPage === 'register'" class="placeholder">
-        <h2>Cadastro</h2>
-        <p>TODO</p>
-      </section>
+      <RegisterView
+        v-else-if="currentPage === 'register'"
+        @go-to-login="currentPage = 'login'"
+      />
     </main>
   </div>
 </template>
