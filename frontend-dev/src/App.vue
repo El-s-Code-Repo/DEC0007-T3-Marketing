@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import HomeView from './views/HomeView.vue'
+import ListView from './views/ListView.vue'
 
 type Page = 'home' | 'list' | 'login' | 'register'
 
@@ -46,10 +47,7 @@ const currentPage = ref<Page>('home')
     <main class="app-main">
       <HomeView v-if="currentPage === 'home'" />
 
-      <section v-else-if="currentPage === 'list'" class="placeholder">
-        <h2>Meus Códigos</h2>
-        <p>TODO</p>
-      </section>
+      <ListView v-else-if="currentPage === 'list'" />
 
       <section v-else-if="currentPage === 'login'" class="placeholder">
         <h2>Login</h2>
@@ -66,6 +64,7 @@ const currentPage = ref<Page>('home')
 
 <style scoped>
 .app-layout {
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
   padding: 1rem;
@@ -99,8 +98,10 @@ const currentPage = ref<Page>('home')
   border: 1px solid #d1d5db;
   border-radius: 6px;
   background-color: #ffffff;
+  color: #111827;
   cursor: pointer;
   font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .app-nav button.active {
