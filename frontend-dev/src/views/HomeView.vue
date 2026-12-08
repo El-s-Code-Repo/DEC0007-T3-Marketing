@@ -15,12 +15,24 @@ function onScanFailure(_errorMessage: string) {
   // ignorando pra disparar a cada frame sem qr code na tela
 }
 
-function registerCode() {
+async function registerCode() {
   if (!scannedCode.value) return
 
   // TODO: substituir pela chamada real ao backend:
   // await fetch('/api/qrcodes', { method: 'POST', ... })
-  statusMessage.value = `Código "${scannedCode.value}" cadastrado (simulação).`
+
+  let token = localStorage.getItem('x-access-token')
+  if (token == null ) token = "" // todo: redirect to login page
+  const response = await fetch('/api/claim', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json' ,
+      'x-access-token': token
+    },
+    body: JSON.stringify({ code:scannedCode.value })
+
+  })
+  statusMessage.value = `Código "${scannedCode.value}" cadastrado.`
 }
 
 onMounted(() => {

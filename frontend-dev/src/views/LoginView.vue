@@ -24,17 +24,23 @@ async function handleLogin() {
 
   try {
     // TODO: substituir pela chamada real ao backend:
-    // const response = await fetch('/api/login', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify({ email: email.value, password: password.value }),
-    // })
-    // if (!response.ok) throw new Error('Invalid credentials')
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.value, password: password.value }),
+    })
+    if(response.ok){
+      statusMessage.value = `Login realizado para ${email.value}`
+      localStorage.setItem('x-access-token',(await response.json()).token)
+    }else{
+      if(response.status == 401) errorMessage.value = (await response.json()).reason
+      else errorMessage.value = "Internal server error"
+    }
 
-    statusMessage.value = `Login realizado para ${email.value} (simulação).`
-  } catch (err) {
+
+  } catch (err:any) {
     console.error('Login failed:', err)
-    errorMessage.value = 'E-mail ou senha inválidos.'
+    errorMessage.value = (err.message)
   } finally {
     isLoading.value = false
   }

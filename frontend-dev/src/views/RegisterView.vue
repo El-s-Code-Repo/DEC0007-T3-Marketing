@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+
 const emit = defineEmits<{
   (e: 'go-to-login'): void
 }>()
@@ -31,18 +32,22 @@ async function handleRegister() {
 
   try {
     // TODO: substituir pela chamada real ao backend:
-    // const response = await fetch('/api/register', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify({
-    //     name: name.value,
-    //     email: email.value,
-    //     password: password.value,
-    //   }),
-    // })
-    // if (!response.ok) throw new Error('Registration failed')
+    const response = await fetch('/api/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name.value,
+        email: email.value,
+        password: password.value,
+      }),
+    })
+    if(response.ok){
+      statusMessage.value = `Conta criada para ${name.value}.`
+    }else{
+      errorMessage.value = (await response.json()).reason
+    }
 
-    statusMessage.value = `Conta criada para ${name.value} (simulação).`
+
   } catch (err) {
     console.error('Registration failed:', err)
     errorMessage.value = 'Não foi possível concluir o cadastro.'

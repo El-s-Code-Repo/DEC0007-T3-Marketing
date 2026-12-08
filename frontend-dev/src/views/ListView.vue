@@ -2,9 +2,10 @@
 import { ref, onMounted } from 'vue'
 
 interface QrCodeItem {
-  id: string
-  code: string
-  createdAt: string
+  _id: string
+  number:number
+  client_id:string
+  date_claimed: number
 }
 
 const items = ref<QrCodeItem[]>([])
@@ -16,16 +17,30 @@ async function loadItems() {
   errorMessage.value = ''
 
   try {
-    // TODO: trocar pela chamada real pro backend:
+    //
     // const response = await fetch('/api/qrcodes')
     // items.value = await response.json()
+    let token = localStorage.getItem('x-access-token')
+    if (token == null ) token = "" // todo: redirect to login page
+    const response = await fetch('/api/get/tickets', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json' ,
+        'x-access-token': token
+      },
+    })
+    let resJson = await response.json()
+    console.log(resJson)
+    items.value = JSON.parse(resJson)
 
-    items.value = [
-      { id: '1', code: 'teste1', createdAt: '06/12/2026 21:37' },
-      { id: '2', code: 'teste2', createdAt: 'vamo gremio' },
-      { id: '3', code: '2x1 pro palmeiras :(', createdAt: 'como vamos padronizar data e hora ian?' },
-      { id: '4', code: 'AHHHHHHHHHHHH', createdAt: 'AHHHHHHHHHHH' },
-    ]
+
+
+    // items.value = [
+    //   { id: '1', code: 'teste1', createdAt: '06/12/2026 21:37' },
+    //   { id: '2', code: 'teste2', createdAt: 'vamo gremio' },
+    //   { id: '3', code: '2x1 pro palmeiras :(', createdAt: 'como vamos padronizar data e hora ian?' },
+    //   { id: '4', code: 'AHHHHHHHHHHHH', createdAt: 'AHHHHHHHHHHH' },
+    // ]
   } catch (err) {
     console.error('Failed to load QR codes:', err)
     errorMessage.value = 'Não foi possível carregar os códigos.'
@@ -57,9 +72,9 @@ onMounted(() => {
     </p>
 
     <ul v-else class="code-list">
-      <li v-for="item in items" :key="item.id" class="code-item">
-        <span class="code-value">{{ item.code }}</span>
-        <span class="code-date">{{ item.createdAt }}</span>
+      <li v-for="item in items" :key="item._id" class="code-item">
+        <span class="code-value">{{ item.number }}</span>
+        <span class="code-date">{{ new Date(item.date_claimed).toLocaleString() }}</span>
       </li>
     </ul>
   </section>
