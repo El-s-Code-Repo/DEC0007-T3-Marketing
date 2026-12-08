@@ -14,7 +14,7 @@ let app = express()
 let PORT = 3000
 
 app.use(cors());
-app.use(express.json());girt
+app.use(express.json());
 app.use(express.static('./server/static'));
 app.use(express.static('./server/static/static'));
 
