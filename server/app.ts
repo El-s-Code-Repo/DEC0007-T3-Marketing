@@ -14,7 +14,9 @@ let app = express()
 let PORT = 3000
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json());girt
+app.use(express.static('./server/static'));
+app.use(express.static('./server/static/static'));
 
 app.get("/api/health",function (req,res) {
     res.status(200).json(JSON.stringify("ok"))

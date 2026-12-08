@@ -32,7 +32,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: '../Backend/static/',
+    outDir: '../server/static/',
     assetsDir: 'static',
     target: 'es2022',
     sourcemap: true,
