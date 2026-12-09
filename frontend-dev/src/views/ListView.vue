@@ -12,6 +12,20 @@ const items = ref<QrCodeItem[]>([])
 const isLoading = ref(false)
 const errorMessage = ref('')
 
+async function registerWebNotif(){
+  try{
+    const token = localStorage.getItem('token')
+    const response = await fetch('/api/get/tickets', {
+      headers: {
+        'x-access-token': token || '',
+      },
+    })
+
+  }catch (e) {
+    console.log(e)
+  }
+}
+
 async function loadItems() {
   isLoading.value = true
   errorMessage.value = ''
@@ -58,6 +72,9 @@ onMounted(() => {
   <section class="list-container">
     <div class="list-header">
       <h2>Meus Códigos</h2>
+      <button type="button" class="register-btn"  @click="registerWebNotif">
+        cadastrar para receber notificacoes
+      </button>
       <button type="button" class="refresh-btn" :disabled="isLoading" @click="loadItems">
         {{ isLoading ? 'Atualizando...' : 'Atualizar' }}
       </button>
@@ -111,6 +128,16 @@ onMounted(() => {
 .refresh-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.register-btn{
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #111827;
+  cursor: pointer;
+  font-size: 0.8rem;
 }
 
 .code-list {
