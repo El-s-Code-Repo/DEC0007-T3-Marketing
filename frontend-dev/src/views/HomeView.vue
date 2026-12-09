@@ -36,10 +36,12 @@ async function registerCode() {
 
     const raw = await response.json()
     const result = typeof raw === 'string' ? JSON.parse(raw) : raw
+    console.log(response.ok)
+    console.log(result.status)
 
-    if (!response.ok || result) {
+    if (!response.ok) {
       statusMessage.value = ''
-      errorMessage.value = `Erro ao cadastrar: ${result || response.status}`
+      errorMessage.value = `Erro ao cadastrar: ${response.status}`
       return
     }
 
