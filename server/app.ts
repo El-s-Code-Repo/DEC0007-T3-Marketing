@@ -1,5 +1,6 @@
 import express from "express"
-
+import * as fs from 'node:fs/promises';
+import * as https from "node:https";
 import cors from "cors"
 import {User} from "./src/model/user.ts";
 import {Connection} from "./src/model/connector.ts";
@@ -41,11 +42,11 @@ function autenticacao(req, res, next){
 }
 
 app.post("/api/signup",async (req,res) => {
-    console.log(req.body)
+    // console.log(req.body)
     let temp = await User.create(req.body.name,req.body.email,0,req.body.password)
 
-    console.log(temp)
-    console.log(await User.get("test@example.com"))
+    // console.log(temp)
+    // console.log(await User.get("test@example.com"))
     if(temp == null){
         res.status(201).json()
     }else{
@@ -76,7 +77,7 @@ app.get("/api/get/tickets",autenticacao,async (req,res) => {
     //@ts-ignore
     let claimedTickets = await Raffle_ticket.getTickets(req.email)
 
-    console.log(claimedTickets)
+    // console.log(claimedTickets)
     res.status(200).json(JSON.stringify(claimedTickets))
 })
 
@@ -84,7 +85,7 @@ app.post("/api/claim",autenticacao,async (req,res)=>{
     let code:string = req.body.code
     //@ts-ignore
     let claimerEmail = req.email
-    console.log(code)
+    // console.log(code)
     let error = Raffle_ticket.claim(code,claimerEmail)
     res.status(200).json(JSON.stringify(error))
 
@@ -96,13 +97,23 @@ app.get("/api/dev/newticket",async  (req,res) => {
     res.status(200).json(JSON.stringify(await Raffle_ticket.create()))
 })
 
+app.post("/api/subscribe",autenticacao,async (req,res)=>{
+    let code:string = req.body.code
+    //@ts-ignore
+    let claimerEmail = req.email
+    // console.log(code)
+    let error = Raffle_ticket.claim(code,claimerEmail)
+    res.status(200).json(JSON.stringify(error))
 
+})
 
 
 // app.listen(3000, function (){
 //     console.log("waiting for people...")
 //
 // })
+
+
 
 async function startServer() {
     await Connection.open();
@@ -115,11 +126,14 @@ async function startServer() {
             console.log("waiting for people... @ " + PORT);
         });
 
+
     } catch (err) {
         console.error("Failed to connect to MongoDB:", err);
         process.exit(1);
     }
 }
+
+
 
 
 await startServer(); //Needs to await otherwise the connection is closed

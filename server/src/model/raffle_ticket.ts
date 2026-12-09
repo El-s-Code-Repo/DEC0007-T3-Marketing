@@ -32,11 +32,14 @@ export class Raffle_ticket{
 
     static async claim(code:string, email:string){
         let testTicket = await Connection.ticket.findOne({_id:code})
+        let datenow = Date.now()
+        console.log(datenow)
         if (testTicket?.client_id === ""){
             let updateTicket = await Connection.ticket.findOneAndUpdate(
-                { _id: code },
-                { $set: { client_id: email } },
+                {   _id: code},
+                { $set: { client_id: email ,date_claimed:datenow} },
             );
+            console.log(updateTicket)
         }else{
             return "ticket already claimed"
         }
