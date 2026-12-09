@@ -96,6 +96,7 @@ async function handleLogin() {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  color: #dcdcdc;
 }
 
 .auth-container h2 {

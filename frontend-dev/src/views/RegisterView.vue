@@ -133,6 +133,7 @@ async function handleRegister() {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  color: #dcdcdc;
 }
 
 .auth-container h2 {
@@ -141,7 +142,7 @@ async function handleRegister() {
 
 .subtitle {
   margin: 0;
-  color: #9ca3af;
+  color: #ff0000;
   font-size: 0.9rem;
 }
 

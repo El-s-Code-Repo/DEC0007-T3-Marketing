@@ -97,16 +97,18 @@ onBeforeUnmount(() => {
 .home-container {
   display: flex;
   flex-direction: column;
+  color: #dcdcdc;
   gap: 1rem;
 }
 
 .subtitle {
-  color: #555;
+  color: #ffffff;
   font-size: 0.95rem;
 }
 
 .scanner-box {
   width: 100%;
+  background: #595959;
   box-sizing: border-box;
 }
 

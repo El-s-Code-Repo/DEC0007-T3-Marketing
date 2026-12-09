@@ -145,6 +145,7 @@ onMounted(() => {
   font-size: 1.4rem;
   margin: 0;
   text-align: center;
+  color: #dcdcdc;
 }
 
 .app-nav {
@@ -156,20 +157,22 @@ onMounted(() => {
 .app-nav button {
   flex: 1;
   padding: 0.5rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid #002155;
   border-radius: 6px;
-  background-color: #ffffff;
-  color: #111827;
+  background-color: #003cbd;
+  color: #cacaca;
   cursor: pointer;
   font-size: 0.85rem;
   white-space: nowrap;
+  font-weight: 700;
 }
 
 .app-nav button.active {
-  background-color: #2563eb;
+  background-color: #003cbd;
   color: #ffffff;
-  border-color: #2563eb;
-  font-weight: 600;
+  border-color: #ffffff;
+  border-width: 3px;
+  font-weight: 700;
 }
 
 .app-nav button.logout-btn {

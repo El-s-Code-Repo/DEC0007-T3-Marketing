@@ -73,7 +73,7 @@ onMounted(() => {
     <div class="list-header">
       <h2>Meus Códigos</h2>
       <button type="button" class="register-btn"  @click="registerWebNotif">
-        cadastrar para receber notificacoes
+        receber notificações
       </button>
       <button type="button" class="refresh-btn" :disabled="isLoading" @click="loadItems">
         {{ isLoading ? 'Atualizando...' : 'Atualizar' }}
@@ -109,6 +109,7 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  color: #dcdcdc;
 }
 
 .list-header h2 {
@@ -137,7 +138,7 @@ onMounted(() => {
   background-color: #ffffff;
   color: #111827;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 .code-list {
