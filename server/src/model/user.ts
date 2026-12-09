@@ -21,6 +21,13 @@ export class User{
         this.password = pass
     }
 
+    async save(){
+        let updateTicket = await Connection.user.findOneAndUpdate(
+            {   _id: this.email},
+            { $set: { name: this.name ,notification_link:this.notification_link} },
+        );
+    }
+
     /*
     Used by /api/register for new client sign-ups
     returns a string on error

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 
+
 interface QrCodeItem {
   _id: string
   number:number
@@ -14,16 +15,52 @@ const errorMessage = ref('')
 
 async function registerWebNotif(){
   try{
+    const registration = await navigator.serviceWorker.ready;
+
+    let PUBLIC_KEY = "BCXiM9SgajQPXMZIqPe6LOonyLPSzi_22ko2eVvHokbztKemNb213Zq6WLMjUMeLiISQAOKuawHwJxcu2mkHAF4"
+
+    const subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(PUBLIC_KEY)
+    });
+
+    console.log(subscription);
+    console.log(subscription.endpoint);
+
     const token = localStorage.getItem('token')
-    const response = await fetch('/api/get/tickets', {
+    const response = await fetch('/api/subscribe', {
+      method: 'POST',
       headers: {
+        'Content-Type': 'application/json',
         'x-access-token': token || '',
       },
+      body: JSON.stringify(subscription),
     })
 
   }catch (e) {
     console.log(e)
   }
+}
+
+
+function urlBase64ToUint8Array(base64String:string) {
+
+  const padding =
+      "=".repeat((4 - (base64String.length % 4)) % 4);
+
+  const base64 = (base64String + padding)
+      .replace(/\-/g, "+")
+      .replace(/_/g, "/");
+
+  const rawData = window.atob(base64);
+
+  const outputArray = new Uint8Array(rawData.length);
+
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+
+  return outputArray;
 }
 
 async function loadItems() {
@@ -73,7 +110,7 @@ onMounted(() => {
     <div class="list-header">
       <h2>Meus Códigos</h2>
       <button type="button" class="register-btn"  @click="registerWebNotif">
-        receber notificações
+        Notificações
       </button>
       <button type="button" class="refresh-btn" :disabled="isLoading" @click="loadItems">
         {{ isLoading ? 'Atualizando...' : 'Atualizar' }}

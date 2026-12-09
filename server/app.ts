@@ -9,6 +9,10 @@ import {Raffle_ticket} from "./src/model/raffle_ticket.ts";
 
 var segredo="kjsjdr3kjdskjsfkjjkq4tfklf";
 
+let PUBLIC_KEY = "BCXiM9SgajQPXMZIqPe6LOonyLPSzi_22ko2eVvHokbztKemNb213Zq6WLMjUMeLiISQAOKuawHwJxcu2mkHAF4"
+
+let PRIVATE_KEY = "GOVV2hSLu6izRUkj5QI3tjEjrtUbA0wU0krEVr7mFwY"
+
 
 let app = express()
 
@@ -98,12 +102,18 @@ app.get("/api/dev/newticket",async  (req,res) => {
 })
 
 app.post("/api/subscribe",autenticacao,async (req,res)=>{
-    let code:string = req.body.code
+    console.log("people signup")
     //@ts-ignore
-    let claimerEmail = req.email
-    // console.log(code)
-    let error = Raffle_ticket.claim(code,claimerEmail)
-    res.status(200).json(JSON.stringify(error))
+    let Email = req.email
+    let potentialUser = await User.get(Email)
+    if(potentialUser!== null){
+        potentialUser.notification_link = JSON.stringify(req.body)
+
+        await potentialUser.save()
+
+    }
+
+    res.status(200).json()
 
 })
 

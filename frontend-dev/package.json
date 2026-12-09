@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "html5-qrcode": "^2.3.8",
-    "vue": "^3.5.42"
+    "vue": "^3.5.42",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.5",

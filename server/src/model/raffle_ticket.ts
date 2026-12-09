@@ -66,8 +66,8 @@ export class Raffle_ticket{
         console.log(claimedTickets)
         return claimedTickets
     }
-    static async getTicket(_id:string){
-        let claimedTickets = await Connection.ticket.findOne({_id:_id});
+    static async getTicket(num:number){
+        let claimedTickets = await Connection.ticket.findOne({number:num});
         console.log(claimedTickets)
         return claimedTickets
     }
