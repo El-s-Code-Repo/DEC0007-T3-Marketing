@@ -107,7 +107,7 @@ app.post("/api/subscribe",autenticacao,async (req,res)=>{
     let Email = req.email
     let potentialUser = await User.get(Email)
     if(potentialUser!== null){
-        potentialUser.notification_link = JSON.stringify(req.body)
+        potentialUser.notification_link = req.body
 
         await potentialUser.save()
 
