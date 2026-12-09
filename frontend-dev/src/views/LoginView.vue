@@ -3,17 +3,16 @@ import { ref } from 'vue'
 
 const emit = defineEmits<{
   (e: 'go-to-register'): void
+  (e: 'login-success', token: string): void
 }>()
 
 const email = ref('')
 const password = ref('')
 const isLoading = ref(false)
-const statusMessage = ref('')
 const errorMessage = ref('')
 
 async function handleLogin() {
   errorMessage.value = ''
-  statusMessage.value = ''
 
   if (!email.value.trim() || !password.value) {
     errorMessage.value = 'Preencha e-mail e senha.'
@@ -23,24 +22,23 @@ async function handleLogin() {
   isLoading.value = true
 
   try {
-    // TODO: substituir pela chamada real ao backend:
     const response = await fetch('/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.value, password: password.value }),
     })
-    if(response.ok){
-      statusMessage.value = `Login realizado para ${email.value}`
-      localStorage.setItem('x-access-token',(await response.json()).token)
-    }else{
-      if(response.status == 401) errorMessage.value = (await response.json()).reason
-      else errorMessage.value = "Internal server error"
+
+    const data = await response.json().catch(() => ({}))
+
+    if (!response.ok || !data.token) {
+      errorMessage.value = data.reason || 'E-mail ou senha inválidos.'
+      return
     }
 
-
-  } catch (err:any) {
+    emit('login-success', data.token)
+  } catch (err) {
     console.error('Login failed:', err)
-    errorMessage.value = (err.message)
+    errorMessage.value = 'Erro de conexão com o servidor.'
   } finally {
     isLoading.value = false
   }
@@ -78,7 +76,6 @@ async function handleLogin() {
       </div>
 
       <p v-if="errorMessage" class="error-msg">{{ errorMessage }}</p>
-      <p v-if="statusMessage" class="status-msg">{{ statusMessage }}</p>
 
       <button type="submit" class="primary-btn" :disabled="isLoading">
         {{ isLoading ? 'Entrando...' : 'Entrar' }}
@@ -185,12 +182,6 @@ async function handleLogin() {
 
 .error-msg {
   color: #ef4444;
-  font-size: 0.9rem;
-  margin: 0;
-}
-
-.status-msg {
-  color: #22c55e;
   font-size: 0.9rem;
   margin: 0;
 }

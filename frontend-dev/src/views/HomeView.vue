@@ -4,35 +4,51 @@ import { Html5QrcodeScanner } from 'html5-qrcode'
 
 const scannedCode = ref<string | null>(null)
 const statusMessage = ref<string>('')
+const errorMessage = ref<string>('')
 let scanner: Html5QrcodeScanner | null = null
 
 function onScanSuccess(decodedText: string) {
   scannedCode.value = decodedText
-  statusMessage.value = 'QR Code lido com sucesso! Pronto para enviar ao servidor.'
+  statusMessage.value = ''
+  errorMessage.value = ''
 }
 
 function onScanFailure(_errorMessage: string) {
-  // ignorando pra disparar a cada frame sem qr code na tela
+  // Ignorado intencionalmente: dispara a cada frame sem QR Code na tela
 }
 
 async function registerCode() {
   if (!scannedCode.value) return
 
-  // TODO: substituir pela chamada real ao backend:
-  // await fetch('/api/qrcodes', { method: 'POST', ... })
+  const token = localStorage.getItem('token')
+  statusMessage.value = 'Enviando código...'
+  errorMessage.value = ''
 
-  let token = localStorage.getItem('x-access-token')
-  if (token == null ) token = "" // todo: redirect to login page
-  const response = await fetch('/api/claim', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json' ,
-      'x-access-token': token
-    },
-    body: JSON.stringify({ code:scannedCode.value })
+  try {
+    const response = await fetch('/api/claim', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-access-token': token || '',
+      },
+      body: JSON.stringify({ code: scannedCode.value }),
+    })
 
-  })
-  statusMessage.value = `Código "${scannedCode.value}" cadastrado.`
+    const raw = await response.json()
+    const result = typeof raw === 'string' ? JSON.parse(raw) : raw
+
+    if (!response.ok || result) {
+      statusMessage.value = ''
+      errorMessage.value = `Erro ao cadastrar: ${result || response.status}`
+      return
+    }
+
+    statusMessage.value = `Código "${scannedCode.value}" cadastrado com sucesso!`
+  } catch (err) {
+    console.error('Failed to claim code:', err)
+    statusMessage.value = ''
+    errorMessage.value = 'Erro de conexão ao cadastrar o código.'
+  }
 }
 
 onMounted(() => {
@@ -70,6 +86,7 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
+    <p v-if="errorMessage" class="error-msg">{{ errorMessage }}</p>
     <p v-if="statusMessage" class="status-msg">{{ statusMessage }}</p>
   </section>
 </template>
@@ -88,15 +105,34 @@ onBeforeUnmount(() => {
 
 .scanner-box {
   width: 100%;
-  max-width: 400px;
-  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.scanner-box:has(video) {
+  border: none !important;
+}
+
+.scanner-box:has(video) :deep(#qr-reader__scan_region) {
+  border: 1px solid #d1d5db;
+  overflow: hidden;
+}
+
+.scanner-box:has(video) :deep(#qr-reader__dashboard) {
+  padding-top: 0.75rem;
+}
+
+.scanner-box :deep(video) {
+  width: 100% !important;
+  height: auto !important;
+  display: block;
 }
 
 .result-card {
   padding: 1rem;
-  border: 1px solid #d0d7de;
+  border: 1px solid #374151;
   border-radius: 8px;
-  background-color: #f6f8fa;
+  background-color: #1f2937;
+  color: #f9fafb;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -118,7 +154,12 @@ onBeforeUnmount(() => {
 }
 
 .status-msg {
-  color: #15803d;
+  color: #22c55e;
+  font-weight: 500;
+}
+
+.error-msg {
+  color: #ef4444;
   font-weight: 500;
 }
 </style>

@@ -31,7 +31,6 @@ async function handleRegister() {
   isLoading.value = true
 
   try {
-    // TODO: substituir pela chamada real ao backend:
     const response = await fetch('/api/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -41,16 +40,17 @@ async function handleRegister() {
         password: password.value,
       }),
     })
-    if(response.ok){
-      statusMessage.value = `Conta criada para ${name.value}.`
-    }else{
-      errorMessage.value = (await response.json()).reason
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}))
+      errorMessage.value = data.reason || 'Não foi possível concluir o cadastro.'
+      return
     }
 
-
+    statusMessage.value = 'Conta criada com sucesso!'
   } catch (err) {
     console.error('Registration failed:', err)
-    errorMessage.value = 'Não foi possível concluir o cadastro.'
+    errorMessage.value = 'Erro de conexão com o servidor.'
   } finally {
     isLoading.value = false
   }

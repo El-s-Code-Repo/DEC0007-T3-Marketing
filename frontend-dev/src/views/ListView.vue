@@ -17,30 +17,27 @@ async function loadItems() {
   errorMessage.value = ''
 
   try {
-    //
-    // const response = await fetch('/api/qrcodes')
-    // items.value = await response.json()
-    let token = localStorage.getItem('x-access-token')
-    if (token == null ) token = "" // todo: redirect to login page
+    const token = localStorage.getItem('token')
     const response = await fetch('/api/get/tickets', {
-      method: 'GET',
       headers: {
-        'Content-Type': 'application/json' ,
-        'x-access-token': token
+        'x-access-token': token || '',
       },
     })
-    let resJson = await response.json()
-    console.log(resJson)
-    items.value = JSON.parse(resJson)
 
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`)
+    }
 
+    const raw = await response.json()
+    const tickets = typeof raw === 'string' ? JSON.parse(raw) : raw
 
-    // items.value = [
-    //   { id: '1', code: 'teste1', createdAt: '06/12/2026 21:37' },
-    //   { id: '2', code: 'teste2', createdAt: 'vamo gremio' },
-    //   { id: '3', code: '2x1 pro palmeiras :(', createdAt: 'como vamos padronizar data e hora ian?' },
-    //   { id: '4', code: 'AHHHHHHHHHHHH', createdAt: 'AHHHHHHHHHHH' },
-    // ]
+    items.value = tickets.map((t: any) => ({
+      id: String(t._id),
+      code: String(t.number ?? t._id),
+      createdAt: t.date_claimed
+        ? new Date(t.date_claimed).toLocaleString('pt-BR')
+        : 'Sem data',
+    }))
   } catch (err) {
     console.error('Failed to load QR codes:', err)
     errorMessage.value = 'Não foi possível carregar os códigos.'

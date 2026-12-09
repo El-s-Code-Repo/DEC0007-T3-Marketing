@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import HomeView from './views/HomeView.vue'
 import ListView from './views/ListView.vue'
 import LoginView from './views/LoginView.vue'
@@ -7,28 +7,57 @@ import RegisterView from './views/RegisterView.vue'
 
 type Page = 'home' | 'list' | 'login' | 'register'
 
-const currentPage = ref<Page>('home')
+const isAuthenticated = ref(false)
+const currentPage = ref<Page>('login')
+
+function handleLoginSuccess(token: string) {
+  localStorage.setItem('token', token)
+  isAuthenticated.value = true
+  currentPage.value = 'home'
+}
+
+function handleLogout() {
+  localStorage.removeItem('token')
+  isAuthenticated.value = false
+  currentPage.value = 'login'
+}
+
+async function checkSession() {
+  const token = localStorage.getItem('token')
+  if (!token) {
+    handleLogout()
+    return
+  }
+
+  try {
+    const response = await fetch('/api/logincheck', {
+      headers: { 'x-access-token': token },
+    })
+
+    if (response.ok) {
+      isAuthenticated.value = true
+      currentPage.value = 'home'
+    } else {
+      handleLogout()
+    }
+  } catch (err) {
+    console.error('Session check failed:', err)
+    handleLogout()
+  }
+}
+
+onMounted(() => {
+  checkSession()
+})
 </script>
 
 <template>
   <div class="app-layout">
     <header class="app-header">
       <h1>Promoção Nexus Inc.</h1>
-      <nav class="app-nav">
-        <button
-          type="button"
-          :class="{ active: currentPage === 'home' }"
-          @click="currentPage = 'home'"
-        >
-          Início
-        </button>
-        <button
-          type="button"
-          :class="{ active: currentPage === 'list' }"
-          @click="currentPage = 'list'"
-        >
-          Meus Códigos
-        </button>
+
+      <!-- Menu deslogado: 2 botões -->
+      <nav v-if="!isAuthenticated" class="app-nav">
         <button
           type="button"
           :class="{ active: currentPage === 'login' }"
@@ -41,25 +70,55 @@ const currentPage = ref<Page>('home')
           :class="{ active: currentPage === 'register' }"
           @click="currentPage = 'register'"
         >
-          Cadastro
+          Cadastre-se
+        </button>
+      </nav>
+
+      <!-- Menu logado: 3 botões -->
+      <nav v-else class="app-nav">
+        <button
+          type="button"
+          :class="{ active: currentPage === 'home' }"
+          @click="currentPage = 'home'"
+        >
+          Escanear
+        </button>
+        <button
+          type="button"
+          :class="{ active: currentPage === 'list' }"
+          @click="currentPage = 'list'"
+        >
+          Meus Códigos
+        </button>
+        <button
+          type="button"
+          class="logout-btn"
+          @click="handleLogout"
+        >
+          Sair
         </button>
       </nav>
     </header>
 
     <main class="app-main">
-      <HomeView v-if="currentPage === 'home'" />
+      <!-- Telas públicas -->
+      <template v-if="!isAuthenticated">
+        <LoginView
+          v-if="currentPage === 'login'"
+          @go-to-register="currentPage = 'register'"
+          @login-success="handleLoginSuccess"
+        />
+        <RegisterView
+          v-else
+          @go-to-login="currentPage = 'login'"
+        />
+      </template>
 
-      <ListView v-else-if="currentPage === 'list'" />
-
-      <LoginView
-        v-else-if="currentPage === 'login'"
-        @go-to-register="currentPage = 'register'"
-      />
-
-      <RegisterView
-        v-else-if="currentPage === 'register'"
-        @go-to-login="currentPage = 'login'"
-      />
+      <!-- Telas autenticadas -->
+      <template v-else>
+        <HomeView v-if="currentPage === 'home'" />
+        <ListView v-else-if="currentPage === 'list'" />
+      </template>
     </main>
   </div>
 </template>
@@ -113,9 +172,14 @@ const currentPage = ref<Page>('home')
   font-weight: 600;
 }
 
-.placeholder {
-  text-align: center;
-  padding: 2rem 1rem;
-  color: #6b7280;
+.app-nav button.logout-btn {
+  background-color: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+  font-weight: 600;
+}
+
+.app-nav button.logout-btn:hover {
+  background-color: #dc2626;
 }
 </style>
