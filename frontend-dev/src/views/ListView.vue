@@ -32,12 +32,15 @@ async function loadItems() {
     const tickets = typeof raw === 'string' ? JSON.parse(raw) : raw
 
     items.value = tickets.map((t: any) => ({
-      id: String(t._id),
-      code: String(t.number ?? t._id),
-      createdAt: t.date_claimed
+
+
+      _id: String(t._id),
+      number: String(t.number ?? t._id),
+      date_claimed: t.date_claimed
         ? new Date(t.date_claimed).toLocaleString('pt-BR')
         : 'Sem data',
     }))
+
   } catch (err) {
     console.error('Failed to load QR codes:', err)
     errorMessage.value = 'Não foi possível carregar os códigos.'
@@ -70,6 +73,7 @@ onMounted(() => {
 
     <ul v-else class="code-list">
       <li v-for="item in items" :key="item._id" class="code-item">
+<!--        <span class="test">{{ item }}</span>-->
         <span class="code-value">{{ item.number }}</span>
         <span class="code-date">{{ new Date(item.date_claimed).toLocaleString() }}</span>
       </li>
